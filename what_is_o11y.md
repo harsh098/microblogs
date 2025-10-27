@@ -79,7 +79,7 @@ Service A   ---> Service B ----> Service C ----> [External Service]
 1. p95 latency in service A exceeds 1s over the last 5 minutes
 2. p95 latency in service B exceeds 1s over the last 5 minutes
 3. p95 latency in service C exceeds 1s over the last 5 minutes
-4. Insight from logging system: "Elevated error logs repeated more than 20 times in last 5 minutes in Service C. LOG LINE=..."
+4. Insight from logging system: "Elevated error logs repeated more than 20 times in last 5 minutes in Service C. LOG LINE=`requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.external.service.data/...Retrying in 1s`"
 5. Insight from the tracing system: A service graph which shows network relationship between A, B and C along with latency increase, with automatic correlation showing trace IDs linking errors across all three services.
 
 > In which of the following cases would you start looking into the actual issue ?
@@ -88,7 +88,7 @@ Ofcourse, latter, where you will check the problems in Service C, to figure out 
 - You see, no blackbox check failures from your system for [External Service].
 - You add a precautionary rate-limits at the LoadBalancer/Firewall level.
 - You call the developer on-call, to help you debug the issue.
-- Turns out, [External Service] silently changed their rate-limits, and you missed the update.
+- Turns out, [External Service] silently changed their rate-limits, and you missed the update. And to furnish few requests, it took multiple retries to fetch the data.
 - You do a quick application configuration change to reduce the number of concurrent requests to the [External Service] and enqueue requests.
 
 Imagine doing that in a traditional monitoring system, if you were lucky, you'd find the timeout error very quickly from logs, but if the log volume was high, it would have taken a lot of time to search from the log lines, about what exactly failed.
